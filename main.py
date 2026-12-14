@@ -22,4 +22,9 @@ response = client.chat.completions.create(
     ],
 )
 
-print (response.choices[0].message.content)
+if response.usage is None:
+    raise RuntimeError("response does not have usage property")
+else: 
+    print ("Prompt tokens:", response.usage.prompt_tokens)
+    print ("Response tokens:", response.usage.completion_tokens)
+print (f"Response:\n", response.choices[0].message.content)
