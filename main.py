@@ -1,4 +1,5 @@
 import os
+import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -12,19 +13,28 @@ client = OpenAI(
     api_key=api_key,
 )
 
-response = client.chat.completions.create(
-    model="openrouter/free",
-    messages=[
+parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("user_prompt", type=str, help="User prompt")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+
+args = parser.parse_args()
+# Now we can access `args.user_prompt`
+
+messages=[
         {
             "role": "user",
-            "content": "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.",
-        }
-    ],
+            "content": (args.user_prompt),
+        },
+    ]
+response = client.chat.completions.create(
+    model="openrouter/free",
+    messages=messages,
 )
 
 if response.usage is None:
     raise RuntimeError("response does not have usage property")
-else: 
+if args.verbose:
+    print ("User prompt:", args.user_prompt)
     print ("Prompt tokens:", response.usage.prompt_tokens)
     print ("Response tokens:", response.usage.completion_tokens)
 print (f"Response:\n", response.choices[0].message.content)
