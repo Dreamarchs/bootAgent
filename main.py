@@ -2,6 +2,9 @@ import os
 import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import system_prompt
+from call_function import available_functions
+import json
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -21,15 +24,20 @@ args = parser.parse_args()
 # Now we can access `args.user_prompt`
 
 messages=[
-        {
-            "role": "user",
-            "content": (args.user_prompt),
-        },
+        {"role": "system", "content": system_prompt},
+        {"role": "user","content": (args.user_prompt),},
     ]
+
 response = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
+    tools=available_functions,
 )
+message = response.choices[0].message
+if len(message.tool_calls) > 0 :
+    for tool_call in message.tool_calls:
+        function_args = json.loads(tool_call.function.arguments or "{}")
+        print(f"Calling function: {tool_call.function.name}({function_args})")
 
 if response.usage is None:
     raise RuntimeError("response does not have usage property")

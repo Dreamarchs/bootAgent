@@ -3,7 +3,7 @@ import os
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         abs_path = os.path.abspath(working_directory)
-        print(abs_path)
+        # print(abs_path)
         target_file = os.path.normpath(os.path.join(abs_path, file_path))
         valid_target_dir = os.path.commonpath([abs_path, target_file]) == abs_path
         if not valid_target_dir:
